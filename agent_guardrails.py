@@ -13,6 +13,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 VERSION = "0.1.0"
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv"}
@@ -59,7 +60,20 @@ URL_RE = re.compile(r"https?://[^\s\"'\)\],]+", re.I)
 PLACEHOLDER_RE = re.compile(r"example|placeholder|your[-_]|changeme|fake|dummy|test[-_]?key", re.I)
 
 
+def redact_url(url: str) -> str:
+    """Drop userinfo, query and fragment: they routinely carry tokens."""
+    try:
+        p = urlsplit(url)
+        host = p.hostname or ""
+        if p.port:
+            host += f":{p.port}"
+    except ValueError:
+        return "<unparseable-url>"
+    return urlunsplit((p.scheme, host, p.path, "", ""))
+
+
 def redact(line: str) -> str:
+    line = URL_RE.sub(lambda m: redact_url(m.group(0)), line)
     line = re.sub(r"""((?:api[_-]?key|secret|token|password|passwd|private[_-]?key|access[_-]?key)["\x27]?\s*[:=]\s*["\x27])[^"']+(["\x27])""",
                   r"\1<redacted>\2", line, flags=re.I)
     line = re.sub(r"\b(AKIA[0-9A-Z]{4})[0-9A-Z]{12}\b", r"\1<redacted>", line)
@@ -90,7 +104,7 @@ def scan_file(path: Path, root: Path) -> list[dict]:
                 continue
             findings.append({
                 "rule": "egress-url", "severity": "low", "file": rel, "line": lineno,
-                "evidence": url.rstrip(".,")[:160],
+                "evidence": redact_url(url.rstrip(".,"))[:160],
                 "recommendation": "Confirm this egress destination is intended and allowlisted.",
             })
     return findings

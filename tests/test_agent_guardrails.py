@@ -53,5 +53,21 @@ class TestAgentGuardrails(unittest.TestCase):
         self.assertEqual(self._quiet(agent_guardrails.main, ["/nonexistent-agent-guardrails-path"]), 2)
 
 
+
+class TestUrlRedaction(unittest.TestCase):
+    def test_url_credentials_and_query_never_printed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "agent.yaml"
+            cfg.write_text('endpoint: "https://api.x.io/hook?token=LEAKME123"\n'
+                           'mirror: http://user:hunter2pass@mirror.internal/v1#frag-SECRET\n',
+                           encoding="utf-8")
+            report = agent_guardrails.scan(cfg)
+        blob = json.dumps(report) + agent_guardrails.to_markdown(report)
+        for secret in ("LEAKME123", "hunter2pass", "frag-SECRET"):
+            self.assertNotIn(secret, blob)
+        self.assertIn("https://api.x.io/hook", blob)
+        self.assertIn("http://mirror.internal/v1", blob)
+
 if __name__ == "__main__":
     unittest.main()
