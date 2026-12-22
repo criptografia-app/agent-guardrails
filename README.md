@@ -9,7 +9,7 @@
 <p align="center"><strong>A prompt injection only needs the permissions you already gave the agent.</strong><br>
 Scan AI-agent & MCP configs for wildcard permissions, shell tools, approval bypasses, egress and secrets — in CI, before merge.</p>
 
-<p align="center">![status: beta · pre-revenue](https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a) ![GitHub Action: ready](https://img.shields.io/badge/GitHub%20Action-ready-F7C948?style=flat-square&labelColor=04060a) ![python: 3.9+ stdlib](https://img.shields.io/badge/python-3.9%2B%20stdlib-3776AB?style=flat-square&labelColor=04060a) ![secrets: redacted](https://img.shields.io/badge/secrets-redacted-e5484d?style=flat-square&labelColor=04060a) ![license: MIT](https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a)</p>
+<p align="center"><img alt="status: beta · pre-revenue" src="https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a"> <img alt="GitHub Action: ready" src="https://img.shields.io/badge/GitHub%20Action-ready-F7C948?style=flat-square&labelColor=04060a"> <img alt="python: 3.9+ stdlib" src="https://img.shields.io/badge/python-3.9%2B%20stdlib-3776AB?style=flat-square&labelColor=04060a"> <img alt="secrets: redacted" src="https://img.shields.io/badge/secrets-redacted-e5484d?style=flat-square&labelColor=04060a"> <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a"></p>
 
 <p align="center">
   <a href="https://criptografia.app"><strong>criptografia.app</strong></a> ·
