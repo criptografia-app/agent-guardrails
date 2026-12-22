@@ -259,6 +259,29 @@ Directions, not dated promises — this is beta software built in public:
 - [ ] More ecosystems: framework-specific agent configs, IaC-declared tool policies
 - [ ] Policy profiles (e.g. read-only research agent, money-moving agent) with stricter defaults
 
+## Run with Docker
+
+Nothing to install locally. Every push to `main` publishes a multi-arch image
+(amd64 and arm64) that runs as a non-root user and needs no network access:
+
+- `ghcr.io/criptografia-app/agent-guardrails`
+- `criptografia/agent-guardrails` on Docker Hub
+
+Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+
+```bash
+# scan the current directory (read-only mount)
+docker run --rm -v "$PWD:/work:ro" ghcr.io/criptografia-app/agent-guardrails
+
+# reports written to ./out, fail on critical
+mkdir -p out && docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work:ro" -v "$PWD/out:/out" ghcr.io/criptografia-app/agent-guardrails \
+  /work --json /out/guardrails.json --md /out/guardrails.md --fail-on critical
+```
+
+The unit tests also run inside Docker: `docker build --target test .`
+(CI runs them on every push and pull request, then smoke-tests the image).
+
 ## FAQ
 
 **We use prompt-injection defences in the model. Isn't that enough?**
