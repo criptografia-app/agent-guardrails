@@ -33,8 +33,14 @@ runs:
   steps:
     - name: Run agent-guardrails
       shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_JSON: ${{ inputs.json-output }}
+        INPUT_MD: ${{ inputs.markdown-output }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        ACTION_PATH: ${{ github.action_path }}
       run: >-
-        python3 "${{ github.action_path }}/agent_guardrails.py" "${{ inputs.path }}"
-        --json "${{ inputs.json-output }}"
-        --md "${{ inputs.markdown-output }}"
-        --fail-on "${{ inputs.fail-on }}"
+        python3 "$ACTION_PATH/agent_guardrails.py" "$INPUT_PATH"
+        --json "$INPUT_JSON"
+        --md "$INPUT_MD"
+        --fail-on "$INPUT_FAIL_ON"
