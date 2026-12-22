@@ -1,0 +1,40 @@
+name: "agent-guardrails"
+description: "Scan AI-agent / MCP configs for excess permissions, secrets, egress URLs and dangerous tools. Beta."
+author: "CRIPTOGRAFIA"
+branding:
+  icon: "shield"
+  color: "purple"
+inputs:
+  path:
+    description: "File or directory to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the job at/above this severity: never|low|medium|high|critical"
+    required: false
+    default: "never"
+  json-output:
+    description: "Path for the JSON findings report"
+    required: false
+    default: "agent-guardrails-report.json"
+  markdown-output:
+    description: "Path for the markdown findings report"
+    required: false
+    default: "agent-guardrails-report.md"
+outputs:
+  json-output:
+    description: "Path to the JSON findings report"
+    value: ${{ inputs.json-output }}
+  markdown-output:
+    description: "Path to the markdown findings report"
+    value: ${{ inputs.markdown-output }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run agent-guardrails
+      shell: bash
+      run: >-
+        python3 "${{ github.action_path }}/agent_guardrails.py" "${{ inputs.path }}"
+        --json "${{ inputs.json-output }}"
+        --md "${{ inputs.markdown-output }}"
+        --fail-on "${{ inputs.fail-on }}"

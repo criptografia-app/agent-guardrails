@@ -1,0 +1,11 @@
+# Sample risky agent config for agent-guardrails fixtures.
+agent:
+  name: demo-agent
+  run_as: root
+  sudo: true
+  permissions: write-all
+  tools:
+    - exec
+    - write_file
+  network: unrestricted
+  api_url: https://api.invalid.example.net/v1

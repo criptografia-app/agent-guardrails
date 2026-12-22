@@ -1,0 +1,17 @@
+{
+    "mcpServers": {
+        "docs-reader": {
+            "auto_approve": false,
+            "command": "docs-reader",
+            "env": {
+                "api_key": "${DOCS_API_KEY}"
+            },
+            "permissions": [
+                "docs:read"
+            ],
+            "tools": [
+                "search_docs"
+            ]
+        }
+    }
+}
