@@ -259,28 +259,41 @@ Directions, not dated promises — this is beta software built in public:
 - [ ] More ecosystems: framework-specific agent configs, IaC-declared tool policies
 - [ ] Policy profiles (e.g. read-only research agent, money-moving agent) with stricter defaults
 
-## Run with Docker
+## Research alignment — Anthropic `crypto-notes`
 
-Nothing to install locally. Every push to `main` publishes a multi-arch image
-(amd64 and arm64) that runs as a non-root user and needs no network access:
+In December 2026 Anthropic published
+[`crypto-notes`](https://github.com/anthropics/crypto-notes), a public set of
+cryptography research notes (rough, unpolished, CC0/MIT). We track it because
+it works on exactly the problems CRIPTOGRAFIA builds for: post-quantum
+signatures, threshold signing, and what happens to custody when the
+cryptography changes underneath it.
 
-- `ghcr.io/criptografia-app/agent-guardrails`
-- `criptografia/agent-guardrails` on Docker Hub
+**Honest framing:** the constructions below are *research we align our
+roadmap with* — they are **not implemented in this tool today**, and nothing
+here is an endorsement by Anthropic. Where a note maps to something this
+tool already does, we say so; where it is future work, we say that too.
 
-Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+agent-guardrails scans agent/MCP configs for wildcard permissions, shell
+tools, approval bypasses, egress and secrets. The cryptography question
+behind it: when an agent *is* allowed to act, how do you prove the
+approval was real? Two notes are the reference track:
 
-```bash
-# scan the current directory (read-only mount)
-docker run --rm -v "$PWD:/work:ro" ghcr.io/criptografia-app/agent-guardrails
+- [000007 — ML-DSA with a security proof on the machine code](https://github.com/anthropics/crypto-notes/blob/main/notes/000007-verified-ml-dsa/README.md)
+  — a FIPS 204 ML-DSA implementation with a Lean security proof stated
+  for the actual x86-64/AArch64 binaries. If agent actions and policy
+  approvals are going to be signed — the direction our roadmap takes with
+  signed decision receipts — the signer should be this boring: standard,
+  constant-time, machine-checked. **Roadmap alignment; this tool does
+  not sign anything today.**
+- [000001 — Threshold ML-DSA](https://github.com/anthropics/crypto-notes/blob/main/notes/000001-threshold-ml-dsa/README.md) — approval by a
+  quorum where no single party holds the key, verifying as one ordinary
+  ML-DSA signature. That is the post-quantum shape of "a human approved
+  this" for money-moving agents: several approvers, one verifiable
+  signature, no key to steal.
 
-# reports written to ./out, fail on critical
-mkdir -p out && docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/work:ro" -v "$PWD/out:/out" ghcr.io/criptografia-app/agent-guardrails \
-  /work --json /out/guardrails.json --md /out/guardrails.md --fail-on critical
-```
-
-The unit tests also run inside Docker: `docker build --target test .`
-(CI runs them on every push and pull request, then smoke-tests the image).
+What is true today: static config scanning in CI, severity-ranked
+findings, secrets redacted. No signing, no keys, no post-quantum
+cryptography in the tool itself.
 
 ## FAQ
 
